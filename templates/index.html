@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>YouTube Transcript Summarizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="intro">
+        <p class="eyebrow">Transcript to summary</p>
+        <h1>YouTube Transcript Summarizer</h1>
+        <p class="lede">Paste a YouTube link, fetch the available English transcript, and turn it into a concise extractive summary.</p>
+      </section>
+
+      <section class="workspace" aria-label="Summarizer">
+        <form class="form" method="post">
+          <label for="video_url">YouTube URL or video ID</label>
+          <div class="url-row">
+            <input
+              id="video_url"
+              name="video_url"
+              type="text"
+              placeholder="https://www.youtube.com/watch?v=..."
+              value="{{ video_url }}"
+              required
+            >
+            <button type="submit">Summarize</button>
+          </div>
+
+          <label for="max_sentences">Summary length</label>
+          <select id="max_sentences" name="max_sentences">
+            {% for count in [3, 5, 7, 10] %}
+              <option value="{{ count }}" {% if max_sentences == count %}selected{% endif %}>{{ count }} sentences</option>
+            {% endfor %}
+          </select>
+        </form>
+
+        {% if error %}
+          <div class="notice" role="alert">{{ error }}</div>
+        {% endif %}
+
+        {% if result %}
+          <section class="result">
+            <div class="result-header">
+              <div>
+                <p class="eyebrow">Video {{ result.video_id }}</p>
+                <h2>Summary</h2>
+              </div>
+              <span>{{ result.word_count }} words</span>
+            </div>
+
+            <ol class="summary-list">
+              {% for sentence in result.summary %}
+                <li>{{ sentence }}</li>
+              {% endfor %}
+            </ol>
+
+            <details>
+              <summary>Full transcript</summary>
+              <p class="transcript">{{ result.transcript }}</p>
+            </details>
+          </section>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>
